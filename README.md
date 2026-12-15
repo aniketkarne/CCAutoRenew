@@ -313,9 +313,13 @@ However, you can bypass ccusage entirely and rely solely on clock-based timing:
 
 When `--disableccusage` is used:
 - 🚫 **No ccusage dependency** - Works without ccusage installed
-- ⏰ **Clock-based timing** - Relies on 5-hour intervals from last activity
-- 📝 **Clear logging** - Shows "⚠️ ccusage DISABLED - Using clock-based timing only"
-- 🎯 **Same functionality** - All scheduling features still work
+- ⏰ **Clock-based timing** - Sleeps until the end of the 5-hour block started by the last renewal (+5 min). A renewal at 11:32 starts a block ending 16:00, so the next renewal is at 16:05. The anchor is `~/.claude-last-activity`; with no anchor, or an expired estimate, it renews immediately
+- 📝 **Clear logging** - Shows "⚠️ ccusage DISABLED - clock-only timing ..."
+- 🎯 **Same scheduling features** - `--at`, `--stop`, `--days` and `--message` still work
+
+Started through the manager, the daemon always renews once immediately; the last-renewal anchor then drives every later renewal. Tests: `./test-clock-only.sh` (sandboxed, no real API or ccusage calls) and `./test-ccusage-utils.sh`.
+
+Trade-offs of clock-only mode: renewals are not verified against ccusage, and a block you start yourself in an interactive session is not detected, so the estimate can be off until the next renewal. `restart` does not remember the flag; pass `--disableccusage` again.
 
 This mode is useful when:
 - You don't want to install ccusage
