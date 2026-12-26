@@ -1,0 +1,33 @@
+name: Cron setup tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cron-setup:
+    name: setup-claude-cron.sh contract tests
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run cron setup tests
+        run: ./test-cron-setup.sh
+
+      - name: Verify bash syntax
+        run: |
+          set -e
+          for f in *.sh; do
+            echo "Checking syntax: $f"
+            bash -n "$f"
+          done
